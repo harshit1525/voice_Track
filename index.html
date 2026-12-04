@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Check</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #1f2937;
+      background-color: #f3f4f6;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #1d4ed8;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: 2px solid #2563eb;
+      border-color: #2563eb;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 16px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: 1px solid #2563eb;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: #2563eb;
+    }
+
+    .btn-secondary.listening {
+      background-color: #dbeafe;
+      font-weight: 600;
+    }
+
+    .status-text {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #4b5563;
+      min-height: 20px;
+    }
+
+    .error-box {
+      background-color: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+    }
+
+    .verdict-card {
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border: 2px solid transparent;
+    }
+
+    .verdict-scam {
+      background-color: #fef2f2;
+      border-color: #dc2626;
+      color: #7f1d1d;
+    }
+
+    .verdict-safe {
+      background-color: #f0fdf4;
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .verdict-unsure {
+      background-color: #fffbeb;
+      border-color: #d97706;
+      color: #78350f;
+    }
+
+    .verdict-badge {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .verdict-section {
+      margin-top: 10px;
+    }
+
+    .verdict-section h3 {
+      margin: 0 0 4px 0;
+      font-size: 16px;
+    }
+
+    .verdict-section p {
+      margin: 0;
+    }
+
+    .link-flags {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+
+    .link-flags ul {
+      margin: 6px 0 0 18px;
+      padding: 0;
+    }
+
+    .link-flags li {
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-family: inherit;
+      font-size: 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid #2563eb;
+      border-color: #2563eb;
+    }
+
+    .followup-answer {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 6px;
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .followup-note {
+      margin-top: 8px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    footer {
+      font-size: 14px;
+      color: #4b5563;
+      text-align: center;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="app-heading">Scam Check</h1>
+      <button type="button" id="lang-toggle" class="btn-secondary">हिन्दी</button>
+    </header>
+
+    <div class="card">
+      <form id="check-form">
+        <label for="message-input">Paste a message, link, or describe a call</label>
+        <textarea
+          id="message-input"
+          placeholder="Example: Your KYC is blocked. Click bit.ly/kyc-demo or install bank-update.apk today."
+        ></textarea>
+
+        <div class="actions">
+          <button type="button" id="mic-btn" class="btn-secondary">Speak</button>
+          <button type="submit" id="check-btn" class="btn-primary">Check Message</button>
+        </div>
+
+        <div id="voice-status" class="status-text" aria-live="polite"></div>
+      </form>
+    </div>
+
+    <div id="error-box" class="error-box hidden" role="alert"></div>
+
+    <div id="verdict-card" class="verdict-card hidden" aria-live="polite">
+      <div id="verdict-badge" class="verdict-badge"></div>
+
+      <div id="link-flags-box" class="link-flags hidden">
+        <strong>Flagged links:</strong>
+        <ul id="link-flags-list"></ul>
+      </div>
+
+      <div class="verdict-section">
+        <h3>Reason</h3>
+        <p id="verdict-reason"></p>
+      </div>
+
+      <div class="verdict-section">
+        <h3>Next step</h3>
+        <p id="verdict-next-step"></p>
+      </div>
+    </div>
+
+    <div id="followup-card" class="card hidden">
+      <form id="followup-form">
+        <label for="followup-input">Follow-up question (1 allowed)</label>
+        <input
+          type="text"
+          id="followup-input"
+          placeholder="Example: What if I already clicked the link?"
+        />
+        <div class="actions">
+          <button type="submit" id="followup-btn" class="btn-primary">Ask Follow-up</button>
+        </div>
+      </form>
+
+      <div id="followup-answer" class="followup-answer hidden" aria-live="polite"></div>
+      <div id="followup-note" class="followup-note hidden">
+        One follow-up question allowed per check. Run a new check to ask another question.
+      </div>
+    </div>
+
+    <footer>
+      Never share your OTP, PIN, CVV, password, or full card/account number. For fraud help, call <strong>1930</strong>, visit <strong>cybercrime.gov.in</strong>, or call your bank's official number.
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
